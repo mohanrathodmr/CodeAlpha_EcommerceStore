@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="VAULTLINE — premium streetwear demo store built by Mohan Rathod for CodeAlpha Full Stack Development Internship. Demo prices, no real payment.">
+<title>VAULTLINE — Premium Streetwear (Demo Store)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0b'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Arial' font-weight='900' fill='%23d4af37' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0a0a0b;--panel:#141418;--panel2:#1a1a20;--line:#2a2416;--gold:#d4af37;--gold2:#b45309;--text:#f5f0e6;--muted:#c9c2b2;--dim:#9a958a;--green:#4ade80;--red:#f87171;--amber:#f59e0b}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{overflow-x:hidden;background:var(--bg);color:var(--text);min-height:100vh;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header{position:sticky;top:0;z-index:30;background:rgba(10,10,11,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-size:25px;font-weight:900;letter-spacing:4px;white-space:nowrap}.logo span{color:var(--gold)}
+.navbtns{display:flex;gap:9px;align-items:center}
+#userLabel{color:var(--gold);font-weight:700;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--text);padding:10px 17px;border-radius:999px;font-weight:700;font-size:14px;transition:.2s;font-family:inherit}
+button:hover{background:var(--gold);color:#111}
+button.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111;border:none}
+button.gold:hover{filter:brightness(1.12)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.small{padding:6px 12px;font-size:13px}
+.cartwrap{position:relative}
+.badge-count{position:absolute;top:-7px;right:-7px;background:var(--gold);color:#111;font-size:11px;font-weight:900;min-width:20px;height:20px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.badge-count.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.45)}}
+.hero{padding:72px 5% 44px;background:radial-gradient(900px 420px at 18% -10%,rgba(212,175,55,.22),transparent 60%),radial-gradient(700px 380px at 90% 0,rgba(180,83,9,.16),transparent 60%),var(--bg);border-bottom:1px solid var(--line)}
+.hero-inner{max-width:1240px;margin:auto}
+.badge{display:inline-block;border:1px solid var(--gold);color:var(--gold);padding:6px 15px;border-radius:999px;font-size:12px;letter-spacing:2px;margin-bottom:18px;font-weight:700}
+.hero h1{font-size:clamp(40px,6.5vw,72px);letter-spacing:1px;line-height:1.04;font-weight:900}
+.hero h1 span{color:var(--gold)}
+.hero p{color:var(--muted);margin:18px 0 26px;max-width:640px;line-height:1.65;font-size:17px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero-cta button{padding:14px 26px;font-size:15px}
+.hero-stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:36px}
+.stat{background:rgba(20,20,24,.8);border:1px solid var(--line);border-radius:16px;padding:14px 20px;min-width:140px}
+.stat b{font-size:22px;color:var(--gold);display:block}
+.stat span{color:var(--dim);font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.marquee{overflow:hidden;border-bottom:1px solid var(--line);background:#100e08;padding:11px 0;white-space:nowrap}
+.marquee div{display:inline-block;animation:scroll 26s linear infinite;color:var(--gold);font-weight:800;letter-spacing:3px;font-size:13px}
+@keyframes scroll{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.marquee div{animation:none}html{scroll-behavior:auto}}
+.shop{max-width:1240px;margin:auto;padding:34px 5% 70px}
+.shop-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.shop-head h2{font-size:32px}.shop-head h2 span{color:var(--gold)}
+.shop-head p{color:var(--dim);margin-top:5px}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.searchwrap{flex:1;min-width:220px;position:relative}
+.searchwrap input{width:100%;padding-left:42px}
+.searchwrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.65}
+input,select,textarea{background:#16161a;border:1px solid #3a3320;color:var(--text);padding:12px 16px;border-radius:12px;font-size:15px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:transparent}
+.pills{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:24px}
+.pill{border:1px solid #3a3320;color:var(--muted);background:transparent}
+.pill.active{background:var(--gold);color:#111;border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:.25s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 20px 44px rgba(212,175,55,.16)}
+.visual{height:200px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer}
+.visual::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px)}
+.visual svg{width:118px;height:118px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5));transition:.3s;position:relative;z-index:1}
+.card:hover .visual svg{transform:scale(1.08) rotate(-2deg)}
+.tag{position:absolute;top:12px;left:12px;background:var(--gold);color:#111;font-size:11px;font-weight:800;padding:4px 11px;border-radius:999px;letter-spacing:1px;z-index:2}
+.cardbody{padding:18px;display:flex;flex-direction:column;flex:1}
+.cardbody h3{font-size:18px;margin:3px 0 6px}
+.cat{color:var(--gold);font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700}
+.desc{color:#b8b1a0;font-size:14px;line-height:1.55;margin:6px 0 14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.price{font-size:21px;font-weight:900}.demo{font-size:11px;color:var(--dim);display:block;font-weight:400}
+.stock{font-size:12px;color:var(--green);font-weight:700;text-align:right}.stock.low{color:var(--amber)}.stock.out{color:var(--red)}
+.cardbtns{display:flex;gap:9px;margin-top:16px}
+.cardbtns button{flex:1;padding:11px 8px}
+.skel{height:390px;border-radius:20px;background:linear-gradient(100deg,#141418 40%,#1f1f26 50%,#141418 60%);background-size:200% 100%;animation:shimmer 1.3s infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.empty{text-align:center;color:var(--dim);padding:56px 20px;grid-column:1/-1;border:1px dashed #3a3320;border-radius:20px;line-height:1.7}
+.empty b{color:var(--text);font-size:19px;display:block;margin-bottom:6px}
+.drawer{position:fixed;top:0;right:0;transform:translateX(105%);width:min(410px,94vw);height:100dvh;background:#121216;border-left:1px solid var(--gold);z-index:60;transition:transform .3s;padding:24px;overflow-y:auto}
+.drawer.open{transform:translateX(0)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;display:none}.overlay.show{display:block}
+.cartitem{display:flex;gap:12px;padding:15px 0;border-bottom:1px solid var(--line);align-items:center}
+.thumb{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.thumb svg{width:36px;height:36px}
+.qty{display:flex;align-items:center;gap:7px}.qty button{padding:3px 11px}
+.remove{background:none;border:none;color:var(--red);padding:4px 2px;font-size:13px}
+.remove:hover{background:none;color:#fca5a5;text-decoration:underline}
+.shipbar{height:8px;background:#26262c;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.shipbar div{height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .4s}
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.72)}
+.modal.show{display:flex}
+.modalbox{background:var(--panel);border:1px solid var(--gold);border-radius:22px;max-width:580px;width:100%;max-height:92dvh;overflow-y:auto;padding:28px;position:relative;animation:rise .25s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.modalbox h2{margin-bottom:10px;padding-right:36px}
+.modalbox label{display:block;margin:13px 0 5px;color:var(--muted);font-size:14px;font-weight:600}
+.modalbox input{width:100%}
+.close{position:absolute;top:14px;right:14px;padding:6px 13px;z-index:2}
+.err{color:var(--red);margin-top:11px;min-height:20px;font-size:14px}
+.pw-wrap{position:relative}.pw-wrap button{position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:5px 11px;font-size:12px}
+.sizes{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.size{padding:9px 15px;border-color:#3a3320;color:var(--muted)}
+.size.active{background:var(--gold);color:#111;border-color:var(--gold)}
+.order{background:#16161a;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:#1c1c22;border:1px solid var(--gold);color:var(--text);padding:14px 22px;border-radius:14px;z-index:100;font-weight:700;transition:.35s;box-shadow:0 16px 40px rgba(0,0,0,.55);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+footer{border-top:1px solid var(--line);padding:38px 5%;color:var(--dim);font-size:14px}
+.foot{max-width:1240px;margin:auto;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;line-height:1.7}
+@media(max-width:640px){
+  header{padding:12px 3%}.logo{font-size:17px;letter-spacing:2px}
+  .navbtns{gap:6px}.navbtns button{padding:8px 10px;font-size:12.5px;white-space:nowrap}
+  #userLabel{display:none}
+  .hero{padding:46px 5% 34px}.hero p{font-size:15px}
+  .stat{min-width:calc(50% - 7px);flex:1}
+  .grid{grid-template-columns:1fr 1fr;gap:13px}
+  .visual{height:130px}.visual svg{width:80px;height:80px}
+  .cardbody{padding:13px}.cardbody h3{font-size:15px}.desc{display:none}
+  .price{font-size:17px}.cardbtns{flex-direction:column;gap:7px}.cardbtns button{padding:9px 4px;font-size:13px}
+  .stock{font-size:11px}
+}
+@media(max-width:480px){
+  header{flex-wrap:wrap;padding:11px 4%}
+  .navbtns{width:100%;justify-content:space-between}
+  .navbtns button{flex:1}
+  .cartwrap{flex:1}.cartwrap button{width:100%}
+}
+@media(max-width:380px){.grid{grid-template-columns:1fr}.desc{display:block}}
+.demo-badge{display:none;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111;font-size:11px;font-weight:900;letter-spacing:1.5px;padding:5px 11px;border-radius:999px;white-space:nowrap}body.demo-mode .demo-badge{display:inline-block}
+</style></head><body>
+<header>
+  <div class="logo">VAULT<span>LINE</span></div> <span class="demo-badge" title="Static live demo: data is saved only in your browser">● LIVE DEMO</span>
+  <div class="navbtns">
+    <span id="userLabel"></span>
+    <button onclick="openOrders()">My Orders</button>
+    <span class="cartwrap"><button onclick="toggleCart(true)" aria-label="Open cart">Cart</button><span class="badge-count" id="cartCount">0</span></span>
+    <button id="authBtn" class="gold" onclick="openAuth()">Login / Register</button>
+  </div>
+</header>
+
+<section class="hero"><div class="hero-inner">
+  <div class="badge">DEMO STORE · DEMO PRICES IN ₹ · NO REAL PAYMENT</div>
+  <h1>Streetwear,<br><span>Refined.</span></h1>
+  <p>Premium everyday essentials designed in India. Browse the drop, pick your size, fill your cart and place a demo order — the full stack flow, end to end.</p>
+  <div class="hero-cta">
+    <button class="gold" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop the Drop ↓</button>
+    <button onclick="openOrders()">Track My Orders</button>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><b id="statProducts">—</b><span>Demo Products</span></div>
+    <div class="stat"><b id="statCats">—</b><span>Categories</span></div>
+    <div class="stat"><b>100%</b><span>Demo Checkout</span></div>
+    <div class="stat"><b>₹0</b><span>Real Payment Taken</span></div>
+  </div>
+</div></section>
+
+<div class="marquee" aria-hidden="true"><div id="marquee"></div></div>
+
+<main class="shop" id="shop">
+  <div class="shop-head">
+    <div><h2>The <span>Drop</span></h2><p id="resultCount">Loading products…</p></div>
+    <select id="sort" onchange="renderProducts()" aria-label="Sort products">
+      <option value="featured">Sort: Featured</option>
+      <option value="price-low">Price: Low to High</option>
+      <option value="price-high">Price: High to Low</option>
+      <option value="name">Name: A to Z</option>
+    </select>
+  </div>
+  <div class="controls">
+    <div class="searchwrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" placeholder="Search hoodies, sneakers, caps…" oninput="debouncedLoad()" aria-label="Search products">
+    </div>
+  </div>
+  <div class="pills" id="pills"></div>
+  <div class="grid" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+</main>
+
+<footer><div class="foot">
+  <div><b style="color:var(--text);letter-spacing:2px">VAULT<span style="color:var(--gold)">LINE</span></b><br>Premium streetwear demo store.<br>All prices are demo prices in ₹.</div>
+  <div>Built by <b style="color:var(--text)">Mohan Rathod</b><br>CodeAlpha Full Stack Development Internship<br>Student ID: CA/DF1/462526</div>
+  <div id="footTech">Node.js + Express backend<br>JSON database · Server-side order totals<br>Hashed passwords · Session tokens</div>
+</div></footer>
+
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+
+<aside class="drawer" id="cartDrawer" aria-label="Shopping cart">
+  <div class="row"><h2>Your Cart</h2><button class="small" onclick="closeAll()">Close ✕</button></div>
+  <div id="shipNote" style="margin-top:16px"></div>
+  <div id="cartItems" style="margin-top:8px"></div>
+  <div class="row" style="margin:20px 0 6px;font-size:19px"><b>Total (demo)</b><b id="cartTotal">₹0</b></div>
+  <p id="checkoutNote" style="color:var(--dim);font-size:13px;margin-bottom:16px">Demo checkout — no real payment is taken. Total is verified on the server.</p>
+  <button class="gold" id="checkoutBtn" style="width:100%;padding:15px" onclick="checkout()">Checkout (Demo Order)</button>
+  <p id="cartMsg" class="err"></p>
+</aside>
+
+<div class="modal" id="productModal"><div class="modalbox" id="productBox"></div></div>
+
+<div class="modal" id="authModal"><div class="modalbox">
+  <button class="close" onclick="closeAll()" aria-label="Close">✕</button>
+  <h2 id="authTitle">Login</h2>
+  <p style="color:var(--dim);font-size:14px">Login to place demo orders and see your order history.</p>
+  <form onsubmit="event.preventDefault();submitAuth()">
+    <div id="nameField" style="display:none"><label for="authName">Full name</label><input id="authName" placeholder="Your name" autocomplete="name"></div>
+    <label for="authEmail">Email</label><input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
+    <label for="authPassword">Password</label>
+    <div class="pw-wrap"><input id="authPassword" type="password" placeholder="Minimum 6 characters" autocomplete="current-password" required>
+    <button type="button" onclick="togglePw('authPassword',this)">Show</button></div>
+    <button class="gold" type="submit" style="width:100%;margin-top:20px;padding:14px" id="authSubmit">Login</button>
+  </form>
+  <p style="margin-top:14px;text-align:center"><a href="#" onclick="toggleAuthMode(event)" id="authSwitch">New here? Create an account</a></p>
+  <p id="authMsg" class="err"></p>
+</div></div>
+
+<div class="modal" id="ordersModal"><div class="modalbox">
+  <button class="close" onclick="closeAll()" aria-label="Close">✕</button>
+  <h2>My Orders</h2><div id="ordersList"></div>
+</div></div>
+
+<div class="modal" id="confirmModal"><div class="modalbox" id="confirmBox"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+let cart = JSON.parse(localStorage.getItem('vault_cart') || '[]');
+let token = localStorage.getItem('vault_token') || '';
+let user = JSON.parse(localStorage.getItem('vault_user') || 'null');
+let authMode = 'login';
+let productsCache = [];
+let activeCategory = 'All';
+let detailSize = null, detailQty = 1, detailProduct = null;
+let toastTimer, searchTimer;
+
+const $ = id => document.getElementById(id);
+const money = n => '₹' + n.toLocaleString('en-IN');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Original line-art product visuals (no emoji, no external images)
+const ICONS = {
+  hoodie:'<path d="M36 26a14 16 0 0 1 28 0l12 8-7 14-7-4v38H38V44l-7 4-7-14z"/><path d="M41 27a9 11 0 0 1 18 0"/><path d="M46 38v10M54 38v10"/><path d="M42 82l4-14h8l4 14"/>',
+  tee:'<path d="M36 18l-22 14 9 14 9-5v39h36V41l9 5 9-14-22-14a14 14 0 0 1-28 0z"/><path d="M38 70h24"/>',
+  pants:'<path d="M34 14h32l4 72H56l-6-46-6 46H30z"/><path d="M34 26h32M40 36h8M52 36h8"/>',
+  jacket:'<path d="M38 16l-18 12 7 16 7-4v44h32V40l7 4 7-16-18-12-12 10z"/><path d="M50 26v58M42 62h6M52 62h6"/>',
+  sweatshirt:'<path d="M38 20a12 8 0 0 0 24 0l16 12-9 15-7-5v38H38V42l-7 5-9-15z"/><path d="M38 72h24M38 80h24"/>',
+  sneaker:'<path d="M12 66c14 0 22-4 30-14l8-10 10 8c8 5 18 8 28 10v12H12z"/><path d="M12 78h76M46 52l8 6M54 46l8 6"/>',
+  runner:'<path d="M10 70c16-2 26-10 34-22l6-9 12 10c8 6 16 9 26 11v14H10z"/><path d="M10 80h78M48 50l9 7M57 42l9 7"/>',
+  cap:'<path d="M24 58a26 20 0 0 1 52 0z"/><path d="M14 58h72l-6 10H24z"/><path d="M50 38v20M36 42c3 5 4 10 4 16M64 42c-3 5-4 10-4 16"/>'
+};
+function iconFor(p){
+  const n = (p.name + ' ' + p.category).toLowerCase();
+  const key = n.includes('hoodie') ? 'hoodie' : n.includes('tee') || n.includes('t-shirt') ? 'tee'
+    : n.includes('pant') || n.includes('cargo') ? 'pants' : n.includes('jacket') ? 'jacket'
+    : n.includes('sweatshirt') ? 'sweatshirt' : n.includes('runner') ? 'runner'
+    : n.includes('sneaker') || n.includes('shoe') || n.includes('footwear') ? 'sneaker' : 'cap';
+  return `<svg viewBox="0 0 100 100" fill="none" stroke="#f5f0e6" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[key]}</svg>`;
+}
+function sizesFor(p){
+  const n = (p.name + ' ' + p.category).toLowerCase();
+  if (n.includes('sneaker') || n.includes('shoe') || n.includes('footwear')) return ['UK 7','UK 8','UK 9','UK 10','UK 11'];
+  if (n.includes('cap') || n.includes('accessor')) return ['Free Size'];
+  return ['S','M','L','XL'];
+}
+
+// ---- Live Demo mode (static hosting, e.g. GitHub Pages) ----
+// When the Express backend is unreachable, the same UI runs fully in the
+// browser with demo data saved in localStorage. With `npm start`, the real
+// backend API is used exactly as before.
+let demoMode = false;
+const DEMO_PRODUCTS = [
+  { id: 1, name: 'Midnight Oversized Hoodie', description: 'Heavyweight fleece hoodie with dropped shoulders, ribbed cuffs and a clean tonal chest mark. Built for cold evenings and late-night city walks.', price: 2499, category: 'Hoodies', stock: 24, gradient: 'linear-gradient(135deg,#111827,#b45309)', tag: 'Bestseller' },
+  { id: 2, name: 'Aurum Graphic Tee', description: 'Soft combed-cotton tee with a minimal gold-line graphic printed with water-based ink. Pre-shrunk, regular fit, breathable all day.', price: 1199, category: 'T-Shirts', stock: 60, gradient: 'linear-gradient(135deg,#1c1917,#d4af37)', tag: 'New' },
+  { id: 3, name: 'Cargo Utility Pants', description: 'Six-pocket cargo pants in ripstop cotton with adjustable ankle toggles. Roomy fit that still looks sharp with sneakers.', price: 1999, category: 'Bottoms', stock: 35, gradient: 'linear-gradient(135deg,#14532d,#111827)', tag: 'Trending' },
+  { id: 4, name: 'Noir Denim Jacket', description: 'Washed black denim jacket with matte metal buttons and an inner phone pocket. Layers cleanly over tees and hoodies.', price: 3299, category: 'Jackets', stock: 18, gradient: 'linear-gradient(135deg,#0f172a,#475569)', tag: 'Limited' },
+  { id: 5, name: 'Studio Crew Sweatshirt', description: 'Brushed-back sweatshirt with a relaxed crew neck and embroidered sleeve detail. Your everyday premium basic.', price: 1699, category: 'Hoodies', stock: 42, gradient: 'linear-gradient(135deg,#581c87,#111827)', tag: 'Essential' },
+  { id: 6, name: 'Court White Sneakers', description: 'Minimal low-top sneakers with cushioned insole and stitched cup sole. Pairs with everything in your wardrobe.', price: 2799, category: 'Footwear', stock: 28, gradient: 'linear-gradient(135deg,#f5f5f4,#d4af37)', tag: 'Bestseller' },
+  { id: 7, name: 'Ember Runner Shoes', description: 'Lightweight knit runners with responsive foam midsole for daily training and long days on your feet.', price: 3499, category: 'Footwear', stock: 20, gradient: 'linear-gradient(135deg,#7f1d1d,#ea580c)', tag: 'New' },
+  { id: 8, name: 'Signature Snapback Cap', description: 'Structured six-panel cap with embroidered front logo and adjustable snap closure. One size, all attitude.', price: 799, category: 'Accessories', stock: 80, gradient: 'linear-gradient(135deg,#111827,#d4af37)', tag: 'Essential' }
+];
+function demoDB(){
+  try { const db = JSON.parse(localStorage.getItem('vault_demo_db')); if (db && db.products) return db; } catch {}
+  const db = { products: JSON.parse(JSON.stringify(DEMO_PRODUCTS)), users: [], orders: [], sessions: {}, nextUserId: 1, nextOrderId: 1 };
+  localStorage.setItem('vault_demo_db', JSON.stringify(db)); return db;
+}
+function saveDemoDB(db){ localStorage.setItem('vault_demo_db', JSON.stringify(db)); }
+// Demo-only password scramble so demo passwords are not stored as plain text.
+// (Real security = backend scrypt hashing when running with npm start.)
+function demoHash(p){ let h = 5381; const s = 'vault-demo:' + p; for (let i=0;i<s.length;i++) h = ((h<<5)+h+s.charCodeAt(i))>>>0; return 'd' + h.toString(16); }
+function enableDemoMode(){
+  if (demoMode) return; demoMode = true;
+  document.body.classList.add('demo-mode');
+  const note = document.getElementById('checkoutNote');
+  if (note) note.textContent = 'Live Demo mode: data is saved only in your browser. No real payment is taken.';
+  const foot = document.getElementById('footTech');
+  if (foot) foot.innerHTML = 'Live Demo mode (browser data)<br>Full stack version runs with npm start<br>Node.js + Express + JSON database';
+  // A backend session token is not valid in demo mode; drop it quietly.
+  const db = demoDB();
+  if (token && !db.sessions[token]) { token=''; user=null; localStorage.removeItem('vault_token'); localStorage.removeItem('vault_user'); updateAuthUI(); }
+}
+function demoUser(db){
+  const id = db.sessions[token];
+  const u = db.users.find(x => x.id === id);
+  if (!u) throw new Error('Please login first.');
+  return u;
+}
+function demoSession(db, userId){
+  const t = 'demo-' + userId + '-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  db.sessions[t] = userId; saveDemoDB(db); return t;
+}
+async function demoApi(path, options = {}){
+  const db = demoDB();
+  const method = (options.method || 'GET').toUpperCase();
+  const body = options.body ? JSON.parse(options.body) : {};
+  const [route, qs] = path.split('?');
+  const q = new URLSearchParams(qs || '');
+  if (route === '/api/products' && method === 'GET') {
+    const search = (q.get('search') || '').toLowerCase(), category = q.get('category') || '';
+    let list = db.products;
+    if (category && category !== 'All') list = list.filter(p => p.category === category);
+    if (search) list = list.filter(p => (p.name+' '+p.description+' '+p.category).toLowerCase().includes(search));
+    return { products: list, totalProducts: db.products.length, categories: ['All', ...new Set(db.products.map(p=>p.category))] };
+  }
+  let m = route.match(/^\/api\/products\/(\d+)$/);
+  if (m && method === 'GET') {
+    const product = db.products.find(p => p.id === Number(m[1]));
+    if (!product) throw new Error('Product not found.');
+    return { product };
+  }
+  if (route === '/api/auth/register' && method === 'POST') {
+    const { name, email, password } = body;
+    if (!name || !name.trim() || !email || !password) throw new Error('Name, email and password are required.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) throw new Error('Please enter a valid email address.');
+    if (password.length < 6) throw new Error('Password must be at least 6 characters.');
+    if (db.users.some(u => u.email.toLowerCase() === email.toLowerCase())) throw new Error('Email already registered. Please login.');
+    const u = { id: db.nextUserId++, name: name.trim(), email: email.trim(), pw: demoHash(password) };
+    db.users.push(u); saveDemoDB(db);
+    return { token: demoSession(db, u.id), user: { id: u.id, name: u.name, email: u.email } };
+  }
+  if (route === '/api/auth/login' && method === 'POST') {
+    const u = db.users.find(x => x.email.toLowerCase() === (body.email || '').toLowerCase());
+    if (!u || u.pw !== demoHash(body.password || '')) throw new Error('Invalid email or password. New here? Create a demo account first.');
+    return { token: demoSession(db, u.id), user: { id: u.id, name: u.name, email: u.email } };
+  }
+  if (route === '/api/auth/me') { const u = demoUser(db); return { user: { id: u.id, name: u.name, email: u.email } }; }
+  if (route === '/api/auth/logout') { delete db.sessions[token]; saveDemoDB(db); return { message: 'Logged out.' }; }
+  if (route === '/api/orders' && method === 'POST') {
+    const u = demoUser(db);
+    const items = body.items || [];
+    if (!items.length) throw new Error('Cart is empty.');
+    const orderItems = []; let total = 0; const wanted = {};
+    for (const item of items) {
+      const p = db.products.find(x => x.id === Number(item.productId));
+      const qty = Number(item.quantity);
+      if (!p) throw new Error('A product in your cart was not found.');
+      if (!Number.isInteger(qty) || qty < 1 || qty > 99) throw new Error('Invalid quantity.');
+      wanted[p.id] = (wanted[p.id] || 0) + qty;
+      if (p.stock < wanted[p.id]) throw new Error('Only ' + p.stock + ' left in stock for ' + p.name + '.');
+      const size = typeof item.size === 'string' && item.size.trim() ? item.size.trim().slice(0,12) : null;
+      orderItems.push({ productId: p.id, name: p.name, price: p.price, size, quantity: qty, lineTotal: p.price * qty });
+      total += p.price * qty;
+    }
+    for (const i of orderItems) db.products.find(p => p.id === i.productId).stock -= i.quantity;
+    const order = { id: db.nextOrderId++, userId: u.id, items: orderItems, total, status: 'Confirmed (Demo)', createdAt: new Date().toISOString() };
+    db.orders.push(order); saveDemoDB(db);
+    return { order };
+  }
+  if (route === '/api/orders' && method === 'GET') {
+    const u = demoUser(db);
+    return { orders: db.orders.filter(o => o.userId === u.id).sort((a,b)=>b.id-a.id) };
+  }
+  throw new Error('Demo route not found.');
+}
+async function api(path, options = {}) {
+  if (demoMode) return demoApi(path, options);
+  let res;
+  try {
+    res = await fetch(path, { ...options, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(options.headers || {}) } });
+  } catch {
+    // No backend reachable (static hosting) -> switch to Live Demo mode.
+    enableDemoMode();
+    return demoApi(path, options);
+  }
+  const isJson = (res.headers.get('content-type') || '').includes('application/json');
+  if (!isJson) {
+    // Static host answered (e.g. GitHub Pages 404 page) -> Live Demo mode.
+    enableDemoMode();
+    return demoApi(path, options);
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+  return data;
+}
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function saveCart(){ localStorage.setItem('vault_cart', JSON.stringify(cart)); renderCart(); }
+function updateAuthUI(){
+  $('userLabel').textContent = user ? 'Hi, ' + user.name.split(' ')[0] : '';
+  $('authBtn').textContent = user ? 'Logout' : 'Login / Register';
+}
+function debouncedLoad(){ clearTimeout(searchTimer); searchTimer = setTimeout(loadProducts, 280); }
+
+async function loadProducts(){
+  try {
+    const q = new URLSearchParams({ search: $('search').value.trim(), category: activeCategory });
+    const data = await api('/api/products?' + q);
+    productsCache = data.products;
+    $('statProducts').textContent = data.totalProducts ?? data.products.length;
+    $('statCats').textContent = Math.max(data.categories.length - 1, 0);
+    $('pills').innerHTML = data.categories.map(c =>
+      `<button class="pill ${c === activeCategory ? 'active' : ''}" onclick="setCategory('${esc(c)}')">${esc(c)}</button>`).join('');
+    renderProducts();
+  } catch (err) {
+    $('grid').innerHTML = `<div class="empty"><b>Could not load products</b>${esc(err.message)}<br><br>
+      <button class="gold" onclick="loadProducts()">Try Again</button></div>`;
+    $('resultCount').textContent = 'Server not reachable. Is the backend running? (npm start)';
+  }
+}
+function setCategory(c){ activeCategory = c; loadProducts(); }
+function renderProducts(){
+  let list = [...productsCache];
+  const sort = $('sort').value;
+  if (sort === 'price-low') list.sort((a,b)=>a.price-b.price);
+  if (sort === 'price-high') list.sort((a,b)=>b.price-a.price);
+  if (sort === 'name') list.sort((a,b)=>a.name.localeCompare(b.name));
+  $('resultCount').textContent = list.length
+    ? `Showing ${list.length} product${list.length>1?'s':''}${activeCategory!=='All' ? ' in ' + activeCategory : ''} · demo prices`
+    : 'No products match your search.';
+  $('grid').innerHTML = list.length ? list.map(p => `
+    <article class="card">
+      <div class="visual" style="background:${esc(p.gradient)}" onclick="showProduct(${p.id})" role="button" aria-label="View ${esc(p.name)}">
+        <span class="tag">${esc(p.tag)}</span>${iconFor(p)}</div>
+      <div class="cardbody">
+        <div class="cat">${esc(p.category)}</div><h3>${esc(p.name)}</h3><p class="desc">${esc(p.description)}</p>
+        <div class="row"><div class="price">${money(p.price)}<span class="demo">demo price</span></div>
+        <span class="stock ${p.stock===0?'out':p.stock<25?'low':''}">${p.stock>0 ? (p.stock<25 ? 'Only '+p.stock+' left' : p.stock+' in stock') : 'Out of stock'}</span></div>
+        <div class="cardbtns">
+          <button onclick="showProduct(${p.id})">View Details</button>
+          <button class="gold" onclick="addToCart(${p.id})" ${p.stock===0?'disabled':''}>${p.stock===0?'Sold Out':'Add to Cart'}</button>
+        </div>
+      </div>
+    </article>`).join('')
+    : `<div class="empty"><b>No products found</b>Try a different search or category.<br><br>
+       <button onclick="clearFilters()">Clear Search &amp; Filters</button></div>`;
+}
+function clearFilters(){ $('search').value=''; activeCategory='All'; loadProducts(); }
+
+async function showProduct(id){
+  try {
+    const { product: p } = await api('/api/products/' + id);
+    detailProduct = p; detailQty = 1;
+    const sizes = sizesFor(p); detailSize = sizes[Math.min(1, sizes.length-1)];
+    $('productBox').innerHTML = `
+      <button class="close" onclick="closeAll()" aria-label="Close">✕</button>
+      <div class="visual" style="background:${esc(p.gradient)};border-radius:16px;margin-bottom:18px;height:230px">
+        <span class="tag">${esc(p.tag)}</span>${iconFor(p)}</div>
+      <div class="cat">${esc(p.category)}</div><h2>${esc(p.name)}</h2>
+      <p style="color:var(--muted);line-height:1.7">${esc(p.description)}</p>
+      <label>Select size</label>
+      <div class="sizes">${sizes.map(s=>`<button type="button" class="size ${s===detailSize?'active':''}" onclick="pickSize(this,'${esc(s)}')">${esc(s)}</button>`).join('')}</div>
+      <div class="row" style="margin:20px 0 6px">
+        <div class="price">${money(p.price)}<span class="demo">demo price</span></div>
+        <div class="qty"><button onclick="detailStep(-1)" aria-label="Decrease quantity">−</button>
+        <b id="detailQty">1</b><button onclick="detailStep(1)" aria-label="Increase quantity">+</button></div>
+      </div>
+      <p class="stock ${p.stock<25?'low':''}" style="text-align:left;margin-bottom:14px">${p.stock>0 ? p.stock+' in stock' : 'Out of stock'}</p>
+      <button class="gold" style="width:100%;padding:14px" ${p.stock===0?'disabled':''}
+        onclick="addToCart(${p.id}, detailSize, detailQty);closeAll();toggleCart(true)">${p.stock===0?'Sold Out':'Add to Cart · '}<span id="detailTotal">${p.stock>0?money(p.price):''}</span></button>`;
+    $('productModal').classList.add('show'); $('overlay').classList.add('show');
+  } catch (err) { toast(err.message); }
+}
+function pickSize(btn, size){
+  detailSize = size;
+  btn.parentElement.querySelectorAll('.size').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function detailStep(d){
+  detailQty = Math.max(1, Math.min(detailProduct.stock, detailQty + d));
+  $('detailQty').textContent = detailQty;
+  $('detailTotal').textContent = money(detailProduct.price * detailQty);
+}
+
+function addToCart(id, size, qty){
+  const p = productsCache.find(x => x.id === id) || detailProduct;
+  if (!p) return;
+  size = size || sizesFor(p)[Math.min(1, sizesFor(p).length-1)];
+  qty = qty || 1;
+  const inCartTotal = cart.filter(x=>x.productId===id).reduce((s,x)=>s+x.quantity,0);
+  if (inCartTotal + qty > p.stock) { toast('Only ' + p.stock + ' in stock for ' + p.name); return; }
+  const line = cart.find(x => x.productId === id && x.size === size);
+  if (line) line.quantity += qty;
+  else cart.push({ productId: id, name: p.name, price: p.price, size, quantity: qty, gradient: p.gradient, category: p.category });
+  saveCart();
+  const badge = $('cartCount'); badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop');
+  toast('Added to cart: ' + p.name + ' (' + size + ')');
+}
+function changeQty(idx, delta){
+  const line = cart[idx]; if (!line) return;
+  const p = productsCache.find(x=>x.id===line.productId);
+  if (delta > 0 && p && cart.filter(x=>x.productId===line.productId).reduce((s,x)=>s+x.quantity,0) >= p.stock) {
+    toast('No more stock available for ' + line.name); return;
+  }
+  line.quantity += delta;
+  if (line.quantity < 1) cart.splice(idx, 1);
+  saveCart();
+}
+function removeLine(idx){ const [gone] = cart.splice(idx,1); saveCart(); toast('Removed ' + (gone ? gone.name : 'item') + ' from cart'); }
+function renderCart(){
+  const count = cart.reduce((s,x)=>s+x.quantity,0);
+  const total = cart.reduce((s,x)=>s+x.price*x.quantity,0);
+  $('cartCount').textContent = count;
+  $('cartCount').style.display = count ? 'flex' : 'none';
+  const FREE = 1999;
+  $('shipNote').innerHTML = cart.length
+    ? `<p style="font-size:14px;color:var(--muted)">${total >= FREE
+        ? '<b style="color:var(--green)">Free demo shipping unlocked</b>'
+        : 'Add <b style="color:var(--gold)">' + money(FREE-total) + '</b> more for free demo shipping'}</p>
+       <div class="shipbar"><div style="width:${Math.min(100,total/FREE*100)}%"></div></div>`
+    : '';
+  $('cartItems').innerHTML = cart.length ? cart.map((x,i) => `
+    <div class="cartitem">
+      <div class="thumb" style="background:${esc(x.gradient || '#1a1a20')}">${iconFor(x)}</div>
+      <div style="flex:1;min-width:0"><b>${esc(x.name)}</b><br>
+        <small style="color:var(--dim)">Size ${esc(x.size || 'M')} · ${money(x.price)} demo each</small><br>
+        <button class="remove" onclick="removeLine(${i})">Remove</button></div>
+      <div style="text-align:right">
+        <div class="qty"><button onclick="changeQty(${i},-1)" aria-label="Decrease">−</button><b>${x.quantity}</b>
+        <button onclick="changeQty(${i},1)" aria-label="Increase">+</button></div>
+        <b style="display:block;margin-top:7px">${money(x.price*x.quantity)}</b></div>
+    </div>`).join('')
+    : `<div class="empty" style="border:none"><b>Your cart is empty</b>Add something premium from the drop.<br><br>
+       <button class="gold" onclick="closeAll();document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Browse Products</button></div>`;
+  $('cartTotal').textContent = money(total);
+  $('checkoutBtn').disabled = !cart.length;
+}
+function toggleCart(open){ $('cartDrawer').classList.toggle('open', open); $('overlay').classList.toggle('show', open); }
+function closeAll(){
+  document.querySelectorAll('.modal').forEach(m=>m.classList.remove('show'));
+  $('cartDrawer').classList.remove('open'); $('overlay').classList.remove('show');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeAll(); }));
+
+function openAuth(){
+  if (user) {
+    api('/api/auth/logout', { method:'POST' }).catch(()=>{});
+    token=''; user=null; localStorage.removeItem('vault_token'); localStorage.removeItem('vault_user');
+    updateAuthUI(); toast('Logged out. See you soon.'); return;
+  }
+  if (authMode !== 'login') toggleAuthMode({ preventDefault(){} });
+  $('authMsg').textContent = '';
+  $('authModal').classList.add('show'); $('overlay').classList.add('show');
+  setTimeout(()=>$('authEmail').focus(), 60);
+}
+function togglePw(id, btn){
+  const input = $(id);
+  input.type = input.type === 'password' ? 'text' : 'password';
+  btn.textContent = input.type === 'password' ? 'Show' : 'Hide';
+}
+function toggleAuthMode(e){
+  e.preventDefault();
+  authMode = authMode === 'login' ? 'register' : 'login';
+  $('authTitle').textContent = authMode === 'login' ? 'Login' : 'Create Account';
+  $('authSubmit').textContent = authMode === 'login' ? 'Login' : 'Register';
+  $('nameField').style.display = authMode === 'register' ? 'block' : 'none';
+  $('authSwitch').textContent = authMode === 'login' ? 'New here? Create an account' : 'Already registered? Login';
+  $('authPassword').autocomplete = authMode === 'login' ? 'current-password' : 'new-password';
+  $('authMsg').textContent = '';
+}
+async function submitAuth(){
+  const btn = $('authSubmit'); btn.disabled = true; btn.textContent = 'Please wait…';
+  try {
+    const body = { email: $('authEmail').value.trim(), password: $('authPassword').value };
+    if (authMode === 'register') body.name = $('authName').value.trim();
+    const data = await api('/api/auth/' + authMode, { method: 'POST', body: JSON.stringify(body) });
+    token = data.token; user = data.user;
+    localStorage.setItem('vault_token', token); localStorage.setItem('vault_user', JSON.stringify(user));
+    updateAuthUI(); closeAll();
+    toast('Welcome' + (authMode==='register' ? ' to VAULTLINE, ' : ' back, ') + user.name.split(' ')[0] + '.');
+    if (cart.length) toggleCart(true);
+  } catch (err) { $('authMsg').textContent = err.message; }
+  finally { btn.disabled = false; btn.textContent = authMode === 'login' ? 'Login' : 'Register'; }
+}
+async function checkout(){
+  $('cartMsg').textContent = '';
+  if (!cart.length) { $('cartMsg').textContent = 'Your cart is empty.'; return; }
+  if (!token) { closeAll(); openAuth(); $('authMsg').textContent = 'Please login or register to place your demo order.'; return; }
+  const btn = $('checkoutBtn'); btn.disabled = true; btn.textContent = 'Placing order…';
+  try {
+    const { order } = await api('/api/orders', { method: 'POST',
+      body: JSON.stringify({ items: cart.map(x=>({ productId:x.productId, quantity:x.quantity, size:x.size })) }) });
+    cart = []; saveCart(); closeAll(); loadProducts();
+    $('confirmBox').innerHTML = `<button class="close" onclick="closeAll()" aria-label="Close">✕</button>
+      <div style="text-align:center;font-size:54px;color:var(--green)">✓</div>
+      <h2 style="text-align:center;color:var(--gold);padding:0">Order Confirmed!</h2>
+      <p style="text-align:center;color:var(--muted);margin:10px 0">Demo order <b>#${order.id}</b> placed successfully. No real payment was taken.</p>
+      ${order.items.map(i=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)">
+        <span>${esc(i.name)}${i.size ? ' ('+esc(i.size)+')' : ''} × ${i.quantity}</span><b>${money(i.lineTotal)}</b></div>`).join('')}
+      <div class="row" style="margin-top:14px;font-size:18px"><b>Total (demo)</b><b>${money(order.total)}</b></div>
+      <button class="gold" style="width:100%;margin-top:20px;padding:13px" onclick="closeAll();openOrders()">View My Orders</button>`;
+    $('confirmModal').classList.add('show'); $('overlay').classList.add('show');
+  } catch (err) { $('cartMsg').textContent = err.message; }
+  finally { btn.disabled = !cart.length; btn.textContent = 'Checkout (Demo Order)'; }
+}
+async function openOrders(){
+  if (!token) { openAuth(); $('authMsg').textContent = 'Please login to see your orders.'; return; }
+  $('ordersList').innerHTML = '<p style="color:var(--dim)">Loading your orders…</p>';
+  $('ordersModal').classList.add('show'); $('overlay').classList.add('show');
+  try {
+    const { orders } = await api('/api/orders');
+    $('ordersList').innerHTML = orders.length ? orders.map(o => `
+      <div class="order"><div class="row"><b>Order #${o.id}</b><span style="color:var(--green);font-weight:700">${esc(o.status)}</span></div>
+      <small style="color:var(--dim)">${new Date(o.createdAt).toLocaleString('en-IN')}</small>
+      ${o.items.map(i=>`<div class="row" style="margin-top:8px"><span>${esc(i.name)}${i.size ? ' ('+esc(i.size)+')' : ''} × ${i.quantity}</span><span>${money(i.lineTotal)}</span></div>`).join('')}
+      <div class="row" style="margin-top:10px"><b>Total (demo)</b><b>${money(o.total)}</b></div></div>`).join('')
+      : `<div class="empty" style="border:none"><b>No orders yet</b>Your demo orders will appear here.<br><br>
+         <button class="gold" onclick="closeAll();document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Start Shopping</button></div>`;
+  } catch (err) { $('ordersList').innerHTML = `<p class="err">${esc(err.message)}</p>`; }
+}
+const marqueeText = 'VAULTLINE ✦ PREMIUM STREETWEAR ✦ DEMO STORE ✦ DEMO PRICES ✦ DESIGNED IN INDIA ✦ ';
+$('marquee').textContent = marqueeText.repeat(4);
+updateAuthUI(); renderCart(); loadProducts();
+</script></body></html>

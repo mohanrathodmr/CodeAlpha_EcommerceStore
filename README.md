@@ -4,6 +4,12 @@ A premium full-stack e-commerce store built for the **CodeAlpha Full Stack Devel
 
 > All products and prices (₹) in this project are **demo data** for learning purposes. No real payment is taken.
 
+## Live Demo
+
+**https://mohanrathodmr.github.io/CodeAlpha_EcommerceStore/**
+
+GitHub Pages cannot run the Express backend, so the live link runs in **Live Demo mode**: the same UI works fully in your browser (products, search/filter/sort, size + quantity, cart, register/login, demo order, My Orders) with data saved only in your browser's `localStorage`. A gold **LIVE DEMO** badge is shown in the header. For the real full-stack version with the Express API, server-side totals and hashed passwords, run it locally with `npm start` (below) — the app detects the backend automatically and uses the real API, no demo mode.
+
 ## Overview
 
 VAULTLINE is a dark, gold-accented streetwear store. Visitors can browse, search and filter products, view product details, manage a cart, register/login, place a demo order and see their order history. The backend calculates order totals on the server and decreases stock when an order is placed.
@@ -55,10 +61,11 @@ Auth header format: `Authorization: Bearer <token>`
 
 ```
 CodeAlpha_EcommerceStore/
+├── index.html         # Copy of public/index.html for the GitHub Pages live demo (keep both in sync)
 ├── server.js          # Express API + static file server
 ├── package.json
 ├── public/
-│   └── index.html     # Complete frontend (inline CSS/JS)
+│   └── index.html     # Complete frontend (inline CSS/JS, incl. Live Demo fallback)
 └── data/
     └── db.json        # Auto-created + seeded on first run (gitignored)
 ```

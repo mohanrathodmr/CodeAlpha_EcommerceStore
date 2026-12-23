@@ -122,9 +122,10 @@ footer{border-top:1px solid var(--line);padding:38px 5%;color:var(--dim);font-si
   .cartwrap{flex:1}.cartwrap button{width:100%}
 }
 @media(max-width:380px){.grid{grid-template-columns:1fr}.desc{display:block}}
+.demo-badge{display:none;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111;font-size:11px;font-weight:900;letter-spacing:1.5px;padding:5px 11px;border-radius:999px;white-space:nowrap}body.demo-mode .demo-badge{display:inline-block}
 </style></head><body>
 <header>
-  <div class="logo">VAULT<span>LINE</span></div>
+  <div class="logo">VAULT<span>LINE</span></div> <span class="demo-badge" title="Static live demo: data is saved only in your browser">● LIVE DEMO</span>
   <div class="navbtns">
     <span id="userLabel"></span>
     <button onclick="openOrders()">My Orders</button>
@@ -174,7 +175,7 @@ footer{border-top:1px solid var(--line);padding:38px 5%;color:var(--dim);font-si
 <footer><div class="foot">
   <div><b style="color:var(--text);letter-spacing:2px">VAULT<span style="color:var(--gold)">LINE</span></b><br>Premium streetwear demo store.<br>All prices are demo prices in ₹.</div>
   <div>Built by <b style="color:var(--text)">Mohan Rathod</b><br>CodeAlpha Full Stack Development Internship<br>Student ID: CA/DF1/462526</div>
-  <div>Node.js + Express backend<br>JSON database · Server-side order totals<br>Hashed passwords · Session tokens</div>
+  <div id="footTech">Node.js + Express backend<br>JSON database · Server-side order totals<br>Hashed passwords · Session tokens</div>
 </div></footer>
 
 <div class="overlay" id="overlay" onclick="closeAll()"></div>
@@ -184,7 +185,7 @@ footer{border-top:1px solid var(--line);padding:38px 5%;color:var(--dim);font-si
   <div id="shipNote" style="margin-top:16px"></div>
   <div id="cartItems" style="margin-top:8px"></div>
   <div class="row" style="margin:20px 0 6px;font-size:19px"><b>Total (demo)</b><b id="cartTotal">₹0</b></div>
-  <p style="color:var(--dim);font-size:13px;margin-bottom:16px">Demo checkout — no real payment is taken. Total is verified on the server.</p>
+  <p id="checkoutNote" style="color:var(--dim);font-size:13px;margin-bottom:16px">Demo checkout — no real payment is taken. Total is verified on the server.</p>
   <button class="gold" id="checkoutBtn" style="width:100%;padding:15px" onclick="checkout()">Checkout (Demo Order)</button>
   <p id="cartMsg" class="err"></p>
 </aside>
@@ -255,8 +256,130 @@ function sizesFor(p){
   return ['S','M','L','XL'];
 }
 
+// ---- Live Demo mode (static hosting, e.g. GitHub Pages) ----
+// When the Express backend is unreachable, the same UI runs fully in the
+// browser with demo data saved in localStorage. With `npm start`, the real
+// backend API is used exactly as before.
+let demoMode = false;
+const DEMO_PRODUCTS = [
+  { id: 1, name: 'Midnight Oversized Hoodie', description: 'Heavyweight fleece hoodie with dropped shoulders, ribbed cuffs and a clean tonal chest mark. Built for cold evenings and late-night city walks.', price: 2499, category: 'Hoodies', stock: 24, gradient: 'linear-gradient(135deg,#111827,#b45309)', tag: 'Bestseller' },
+  { id: 2, name: 'Aurum Graphic Tee', description: 'Soft combed-cotton tee with a minimal gold-line graphic printed with water-based ink. Pre-shrunk, regular fit, breathable all day.', price: 1199, category: 'T-Shirts', stock: 60, gradient: 'linear-gradient(135deg,#1c1917,#d4af37)', tag: 'New' },
+  { id: 3, name: 'Cargo Utility Pants', description: 'Six-pocket cargo pants in ripstop cotton with adjustable ankle toggles. Roomy fit that still looks sharp with sneakers.', price: 1999, category: 'Bottoms', stock: 35, gradient: 'linear-gradient(135deg,#14532d,#111827)', tag: 'Trending' },
+  { id: 4, name: 'Noir Denim Jacket', description: 'Washed black denim jacket with matte metal buttons and an inner phone pocket. Layers cleanly over tees and hoodies.', price: 3299, category: 'Jackets', stock: 18, gradient: 'linear-gradient(135deg,#0f172a,#475569)', tag: 'Limited' },
+  { id: 5, name: 'Studio Crew Sweatshirt', description: 'Brushed-back sweatshirt with a relaxed crew neck and embroidered sleeve detail. Your everyday premium basic.', price: 1699, category: 'Hoodies', stock: 42, gradient: 'linear-gradient(135deg,#581c87,#111827)', tag: 'Essential' },
+  { id: 6, name: 'Court White Sneakers', description: 'Minimal low-top sneakers with cushioned insole and stitched cup sole. Pairs with everything in your wardrobe.', price: 2799, category: 'Footwear', stock: 28, gradient: 'linear-gradient(135deg,#f5f5f4,#d4af37)', tag: 'Bestseller' },
+  { id: 7, name: 'Ember Runner Shoes', description: 'Lightweight knit runners with responsive foam midsole for daily training and long days on your feet.', price: 3499, category: 'Footwear', stock: 20, gradient: 'linear-gradient(135deg,#7f1d1d,#ea580c)', tag: 'New' },
+  { id: 8, name: 'Signature Snapback Cap', description: 'Structured six-panel cap with embroidered front logo and adjustable snap closure. One size, all attitude.', price: 799, category: 'Accessories', stock: 80, gradient: 'linear-gradient(135deg,#111827,#d4af37)', tag: 'Essential' }
+];
+function demoDB(){
+  try { const db = JSON.parse(localStorage.getItem('vault_demo_db')); if (db && db.products) return db; } catch {}
+  const db = { products: JSON.parse(JSON.stringify(DEMO_PRODUCTS)), users: [], orders: [], sessions: {}, nextUserId: 1, nextOrderId: 1 };
+  localStorage.setItem('vault_demo_db', JSON.stringify(db)); return db;
+}
+function saveDemoDB(db){ localStorage.setItem('vault_demo_db', JSON.stringify(db)); }
+// Demo-only password scramble so demo passwords are not stored as plain text.
+// (Real security = backend scrypt hashing when running with npm start.)
+function demoHash(p){ let h = 5381; const s = 'vault-demo:' + p; for (let i=0;i<s.length;i++) h = ((h<<5)+h+s.charCodeAt(i))>>>0; return 'd' + h.toString(16); }
+function enableDemoMode(){
+  if (demoMode) return; demoMode = true;
+  document.body.classList.add('demo-mode');
+  const note = document.getElementById('checkoutNote');
+  if (note) note.textContent = 'Live Demo mode: data is saved only in your browser. No real payment is taken.';
+  const foot = document.getElementById('footTech');
+  if (foot) foot.innerHTML = 'Live Demo mode (browser data)<br>Full stack version runs with npm start<br>Node.js + Express + JSON database';
+  // A backend session token is not valid in demo mode; drop it quietly.
+  const db = demoDB();
+  if (token && !db.sessions[token]) { token=''; user=null; localStorage.removeItem('vault_token'); localStorage.removeItem('vault_user'); updateAuthUI(); }
+}
+function demoUser(db){
+  const id = db.sessions[token];
+  const u = db.users.find(x => x.id === id);
+  if (!u) throw new Error('Please login first.');
+  return u;
+}
+function demoSession(db, userId){
+  const t = 'demo-' + userId + '-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  db.sessions[t] = userId; saveDemoDB(db); return t;
+}
+async function demoApi(path, options = {}){
+  const db = demoDB();
+  const method = (options.method || 'GET').toUpperCase();
+  const body = options.body ? JSON.parse(options.body) : {};
+  const [route, qs] = path.split('?');
+  const q = new URLSearchParams(qs || '');
+  if (route === '/api/products' && method === 'GET') {
+    const search = (q.get('search') || '').toLowerCase(), category = q.get('category') || '';
+    let list = db.products;
+    if (category && category !== 'All') list = list.filter(p => p.category === category);
+    if (search) list = list.filter(p => (p.name+' '+p.description+' '+p.category).toLowerCase().includes(search));
+    return { products: list, totalProducts: db.products.length, categories: ['All', ...new Set(db.products.map(p=>p.category))] };
+  }
+  let m = route.match(/^\/api\/products\/(\d+)$/);
+  if (m && method === 'GET') {
+    const product = db.products.find(p => p.id === Number(m[1]));
+    if (!product) throw new Error('Product not found.');
+    return { product };
+  }
+  if (route === '/api/auth/register' && method === 'POST') {
+    const { name, email, password } = body;
+    if (!name || !name.trim() || !email || !password) throw new Error('Name, email and password are required.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) throw new Error('Please enter a valid email address.');
+    if (password.length < 6) throw new Error('Password must be at least 6 characters.');
+    if (db.users.some(u => u.email.toLowerCase() === email.toLowerCase())) throw new Error('Email already registered. Please login.');
+    const u = { id: db.nextUserId++, name: name.trim(), email: email.trim(), pw: demoHash(password) };
+    db.users.push(u); saveDemoDB(db);
+    return { token: demoSession(db, u.id), user: { id: u.id, name: u.name, email: u.email } };
+  }
+  if (route === '/api/auth/login' && method === 'POST') {
+    const u = db.users.find(x => x.email.toLowerCase() === (body.email || '').toLowerCase());
+    if (!u || u.pw !== demoHash(body.password || '')) throw new Error('Invalid email or password. New here? Create a demo account first.');
+    return { token: demoSession(db, u.id), user: { id: u.id, name: u.name, email: u.email } };
+  }
+  if (route === '/api/auth/me') { const u = demoUser(db); return { user: { id: u.id, name: u.name, email: u.email } }; }
+  if (route === '/api/auth/logout') { delete db.sessions[token]; saveDemoDB(db); return { message: 'Logged out.' }; }
+  if (route === '/api/orders' && method === 'POST') {
+    const u = demoUser(db);
+    const items = body.items || [];
+    if (!items.length) throw new Error('Cart is empty.');
+    const orderItems = []; let total = 0; const wanted = {};
+    for (const item of items) {
+      const p = db.products.find(x => x.id === Number(item.productId));
+      const qty = Number(item.quantity);
+      if (!p) throw new Error('A product in your cart was not found.');
+      if (!Number.isInteger(qty) || qty < 1 || qty > 99) throw new Error('Invalid quantity.');
+      wanted[p.id] = (wanted[p.id] || 0) + qty;
+      if (p.stock < wanted[p.id]) throw new Error('Only ' + p.stock + ' left in stock for ' + p.name + '.');
+      const size = typeof item.size === 'string' && item.size.trim() ? item.size.trim().slice(0,12) : null;
+      orderItems.push({ productId: p.id, name: p.name, price: p.price, size, quantity: qty, lineTotal: p.price * qty });
+      total += p.price * qty;
+    }
+    for (const i of orderItems) db.products.find(p => p.id === i.productId).stock -= i.quantity;
+    const order = { id: db.nextOrderId++, userId: u.id, items: orderItems, total, status: 'Confirmed (Demo)', createdAt: new Date().toISOString() };
+    db.orders.push(order); saveDemoDB(db);
+    return { order };
+  }
+  if (route === '/api/orders' && method === 'GET') {
+    const u = demoUser(db);
+    return { orders: db.orders.filter(o => o.userId === u.id).sort((a,b)=>b.id-a.id) };
+  }
+  throw new Error('Demo route not found.');
+}
 async function api(path, options = {}) {
-  const res = await fetch(path, { ...options, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(options.headers || {}) } });
+  if (demoMode) return demoApi(path, options);
+  let res;
+  try {
+    res = await fetch(path, { ...options, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(options.headers || {}) } });
+  } catch {
+    // No backend reachable (static hosting) -> switch to Live Demo mode.
+    enableDemoMode();
+    return demoApi(path, options);
+  }
+  const isJson = (res.headers.get('content-type') || '').includes('application/json');
+  if (!isJson) {
+    // Static host answered (e.g. GitHub Pages 404 page) -> Live Demo mode.
+    enableDemoMode();
+    return demoApi(path, options);
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
   return data;

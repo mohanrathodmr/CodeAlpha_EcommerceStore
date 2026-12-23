@@ -54,3 +54,9 @@ Ek online kapdo ki dukaan (demo store) hai. User products dekh sakta hai, search
 - Har kaam par chhota message (toast) aata hai, jaise "Added to cart".
 - Product ki photo ki jagah haath se banaye SVG kapdo ke design hain, emoji nahi.
 - Security: user jo likhta hai wo page par surakshit tareeke se dikhta hai (XSS protection), aur ek hi product do baar cart me ho to bhi stock se zyada order nahi hoga.
+
+## Live Demo link (GitHub Pages)
+- Live link: https://mohanrathodmr.github.io/CodeAlpha_EcommerceStore/
+- GitHub Pages par server (backend) nahi chalta, isliye wahan app **Live Demo mode** me chalta hai: upar gold "LIVE DEMO" badge dikhta hai, aur data sirf visitor ke browser (localStorage) me save hota hai. Products, search, cart, register/login, order, My Orders — sab wahan bhi kaam karta hai.
+- Asli full stack version ke liye `npm start` chalao: app khud backend pehchan leta hai aur real API use karta hai, demo mode nahi aata.
+- Root wali `index.html` GitHub Pages ke liye hai, ye `public/index.html` ki copy hai. Dono ko hamesha ek jaisa rakho.
