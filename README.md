@@ -10,15 +10,15 @@ VAULTLINE is a dark, gold-accented streetwear store. Visitors can browse, search
 
 ## Features
 
-- Product grid with 8 seeded demo streetwear products (gradient visuals, no external images)
-- Live search and category filter
-- Product detail modal
-- Cart drawer with quantity + / − controls (cart saved in `localStorage`)
+- Product grid with 8 seeded demo streetwear products (original SVG line-art visuals, no external images, no emoji)
+- Live search, category pills and sorting (price / name) with result count and empty states
+- Product detail modal with size selection (S–XL / UK shoe sizes) and quantity stepper
+- Cart drawer with quantity + / −, remove item, free-demo-shipping progress bar and toast feedback (cart saved in `localStorage`)
 - Register / login with securely hashed passwords (Node `crypto` scrypt + per-user salt, never plaintext)
 - Session token (crypto-random) sent as a Bearer token, stored in `localStorage`
 - Checkout with server-side total calculation and stock decrease
 - Order confirmation screen and "My Orders" history
-- Responsive premium dark + gold UI in a single HTML file
+- Responsive premium dark + gold UI in a single HTML file (mobile 2-column grid, Escape/backdrop modal close, loading skeletons, XSS-escaped rendering)
 
 ## Tech Stack
 
@@ -45,7 +45,8 @@ Then open **http://localhost:3001** in your browser.
 | POST | `/api/auth/register` | No | Register (`name`, `email`, `password`) |
 | POST | `/api/auth/login` | No | Login (`email`, `password`) |
 | GET | `/api/auth/me` | Yes | Current logged-in user |
-| POST | `/api/orders` | Yes | Place order (`items: [{productId, quantity}]`), server calculates total |
+| POST | `/api/auth/logout` | Yes | Logout (session token invalidated on server) |
+| POST | `/api/orders` | Yes | Place order (`items: [{productId, quantity, size}]`), server calculates total and checks stock across duplicate lines |
 | GET | `/api/orders` | Yes | Logged-in user's own orders |
 
 Auth header format: `Authorization: Bearer <token>`

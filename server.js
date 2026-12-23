@@ -8,6 +8,12 @@ const PORT = process.env.PORT || 3001;
 const DB_PATH = path.join(__dirname, 'data', 'db.json');
 
 app.use(express.json());
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  next();
+});
 app.use(express.static(path.join(__dirname, 'public')));
 
 const seedProducts = [
@@ -68,7 +74,7 @@ app.get('/api/products', (req, res) => {
   let list = db.products;
   if (category && category !== 'All') list = list.filter(p => p.category === category);
   if (search) list = list.filter(p => (p.name + ' ' + p.description + ' ' + p.category).toLowerCase().includes(search));
-  res.json({ products: list, categories: ['All', ...new Set(db.products.map(p => p.category))] });
+  res.json({ products: list, totalProducts: db.products.length, categories: ['All', ...new Set(db.products.map(p => p.category))] });
 });
 app.get('/api/products/:id', (req, res) => {
   const product = db.products.find(p => p.id === Number(req.params.id));
@@ -79,11 +85,12 @@ app.get('/api/products/:id', (req, res) => {
 // Auth
 app.post('/api/auth/register', (req, res) => {
   const { name, email, password } = req.body || {};
-  if (!name || !email || !password) return res.status(400).json({ error: 'Name, email and password are required.' });
+  if (!name || !name.trim() || !email || !password) return res.status(400).json({ error: 'Name, email and password are required.' });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return res.status(400).json({ error: 'Please enter a valid email address.' });
   if (password.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters.' });
   if (db.users.some(u => u.email.toLowerCase() === email.toLowerCase())) return res.status(409).json({ error: 'Email already registered. Please login.' });
   const { salt, hash } = hashPassword(password);
-  const user = { id: db.nextUserId++, name, email, salt, passwordHash: hash, createdAt: new Date().toISOString() };
+  const user = { id: db.nextUserId++, name: name.trim(), email: email.trim(), salt, passwordHash: hash, createdAt: new Date().toISOString() };
   db.users.push(user);
   saveDB(db);
   const token = makeSession(user.id);
@@ -97,6 +104,12 @@ app.post('/api/auth/login', (req, res) => {
   res.json({ token, user: publicUser(user) });
 });
 app.get('/api/auth/me', auth, (req, res) => res.json({ user: publicUser(req.user) }));
+app.post('/api/auth/logout', auth, (req, res) => {
+  const token = (req.headers.authorization || '').slice(7);
+  delete db.sessions[token];
+  saveDB(db);
+  res.json({ message: 'Logged out.' });
+});
 
 // Orders
 app.post('/api/orders', auth, (req, res) => {
@@ -104,13 +117,18 @@ app.post('/api/orders', auth, (req, res) => {
   if (!Array.isArray(items) || items.length === 0) return res.status(400).json({ error: 'Cart is empty.' });
   const orderItems = [];
   let total = 0;
+  const wantedByProduct = {};
   for (const item of items) {
     const product = db.products.find(p => p.id === Number(item.productId));
     const qty = Number(item.quantity);
     if (!product) return res.status(404).json({ error: 'A product in your cart was not found.' });
-    if (!Number.isInteger(qty) || qty < 1) return res.status(400).json({ error: 'Invalid quantity.' });
-    if (product.stock < qty) return res.status(400).json({ error: `Only ${product.stock} left in stock for ${product.name}.` });
-    orderItems.push({ productId: product.id, name: product.name, price: product.price, quantity: qty, lineTotal: product.price * qty });
+    if (!Number.isInteger(qty) || qty < 1 || qty > 99) return res.status(400).json({ error: 'Invalid quantity.' });
+    wantedByProduct[product.id] = (wantedByProduct[product.id] || 0) + qty;
+    if (product.stock < wantedByProduct[product.id]) {
+      return res.status(400).json({ error: `Only ${product.stock} left in stock for ${product.name}.` });
+    }
+    const size = typeof item.size === 'string' && item.size.trim() ? item.size.trim().slice(0, 12) : null;
+    orderItems.push({ productId: product.id, name: product.name, price: product.price, size, quantity: qty, lineTotal: product.price * qty });
     total += product.price * qty;
   }
   // All checks passed: decrease stock and save order (total calculated on server)

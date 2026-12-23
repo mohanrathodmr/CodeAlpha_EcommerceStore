@@ -46,3 +46,11 @@ Ek online kapdo ki dukaan (demo store) hai. User products dekh sakta hai, search
 3. "Passwords are hashed with scrypt and a random salt, so they are never stored in plain text."
 4. "Order totals are calculated on the server, so users cannot change prices from the browser."
 5. "I used a JSON file as the database, and it is seeded automatically on the first run."
+
+## Naye features (23 Dec 2026 review ke baad)
+- Product par click karne se size (S/M/L/XL ya juto ke UK size) aur quantity chun sakte ho. Size order me save hota hai.
+- Upar category ke button (pills) aur sort hai: sasta pehle, mehenga pehle, naam A-Z.
+- Cart me item remove kar sakte ho, aur ₹1,999 ke upar "free demo shipping" wali patti bharti hai.
+- Har kaam par chhota message (toast) aata hai, jaise "Added to cart".
+- Product ki photo ki jagah haath se banaye SVG kapdo ke design hain, emoji nahi.
+- Security: user jo likhta hai wo page par surakshit tareeke se dikhta hai (XSS protection), aur ek hi product do baar cart me ho to bhi stock se zyada order nahi hoga.
